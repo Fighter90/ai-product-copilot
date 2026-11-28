@@ -10,6 +10,10 @@
 ![pnpm](https://img.shields.io/badge/pnpm-9-orange)
 ![Version](https://img.shields.io/badge/version-v3.4.2-blue)
 
+[![ProductCamp Analytics live demo — 31 min, voice-over and subtitles](docs/images/video-preview.jpg)](video/ProductCamp_Analytics_live_demo.mp4)
+
+🎬 **[Watch the live demo (31.6 min)](video/ProductCamp_Analytics_live_demo.mp4)** · 📄 **[Roadmap (DOCX, RU)](docs/ProductCamp_Analytics_roadmap.docx)**
+
 **Live site:** [dashboardcamp.ru](https://dashboardcamp.ru) — the landing page and help center are
 public; the cabinet requires sign-in.
 
@@ -49,6 +53,9 @@ DOCX/PDF report and AI analysis, hypotheses, decisions, B2B, marketing, DataLens
 administrator (users, AI providers, Metrika and SMART goal, integrations, audit log).
 
 - Download: [video/ProductCamp_Analytics_live_demo.mp4](https://github.com/Fighter90/ai-product-copilot/raw/main/video/ProductCamp_Analytics_live_demo.mp4)
+
+📄 **[Product roadmap (DOCX, Russian)](docs/ProductCamp_Analytics_roadmap.docx)** — roadmap v3.5 → v4.0, feature catalogue and the
+MiroFish engine integration for simulation-based hypothesis testing.
 
 ## Screenshots
 
