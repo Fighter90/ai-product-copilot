@@ -38,6 +38,16 @@
 - **Локально** демо-аккаунты включаются флагом `DEMO_USERS=1` — пароли задаются в вашем `.env`
   (`DEMO_ADMIN_PASSWORD`, `DEMO_ANALYST_PASSWORD`). На проде `DEMO_USERS=0`.
 
+## Видео-демо
+
+🎬 **[Live-демо продукта (MP4, 31,6 мин, 1080p, 77 МБ)](video/ProductCamp_Analytics_live_demo.mp4)** —
+живая запись на проде [dashboardcamp.ru](https://dashboardcamp.ru) с русской озвучкой и вшитыми
+субтитрами: гость (лендинг, справка, RAG-ассистент) → аналитик (мониторинг, аналитика, отчёт
+DOCX/PDF и AI-анализ, гипотезы, решения, B2B, маркетинг, DataLens, RBAC, мобильная версия) →
+администратор (пользователи, AI-провайдеры, Метрика и SMART-цель, интеграции, журнал действий).
+
+- Скачать: [video/ProductCamp_Analytics_live_demo.mp4](https://github.com/Fighter90/ai-product-copilot/raw/main/video/ProductCamp_Analytics_live_demo.mp4)
+
 ## Скриншоты
 
 > Реальные скриншоты прод-версии (1440×900); полный набор из 24 экранов — в

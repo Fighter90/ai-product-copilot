@@ -40,6 +40,16 @@ the report.
 - **Locally**, demo accounts are enabled with `DEMO_USERS=1`; their passwords come from your own
   `.env` (`DEMO_ADMIN_PASSWORD`, `DEMO_ANALYST_PASSWORD`). Production runs with `DEMO_USERS=0`.
 
+## Video demo
+
+🎬 **[Live product demo (MP4, 31.6 min, 1080p, 77 MB)](video/ProductCamp_Analytics_live_demo.mp4)** —
+a live recording on production [dashboardcamp.ru](https://dashboardcamp.ru) with Russian voice-over
+and burned-in subtitles: guest (landing, help, RAG assistant) → analyst (monitoring, analytics,
+DOCX/PDF report and AI analysis, hypotheses, decisions, B2B, marketing, DataLens, RBAC, mobile) →
+administrator (users, AI providers, Metrika and SMART goal, integrations, audit log).
+
+- Download: [video/ProductCamp_Analytics_live_demo.mp4](https://github.com/Fighter90/ai-product-copilot/raw/main/video/ProductCamp_Analytics_live_demo.mp4)
+
 ## Screenshots
 
 > Real screenshots of the production build (1440×900); the full set of 24 screens lives in
