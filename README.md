@@ -12,7 +12,7 @@
 
 [![Live-демо ProductCamp Analytics — 31 мин, озвучка и субтитры](docs/images/video-preview.jpg)](video/ProductCamp_Analytics_live_demo.mp4)
 
-🎬 **[Смотреть live-демо (31,6 мин)](video/ProductCamp_Analytics_live_demo.mp4)** · 📄 **[План развития (DOCX)](docs/ProductCamp_Analytics_roadmap.docx)**
+🎬 **[Смотреть live-демо (31,6 мин)](video/ProductCamp_Analytics_live_demo.mp4)** · ⚡ **[Превью (4,7 мин)](video/ProductCamp_Analytics_preview.mp4)** · 📄 **[План развития (DOCX)](docs/ProductCamp_Analytics_roadmap.docx)**
 
 **Стенд:** [dashboardcamp.ru](https://dashboardcamp.ru) — лендинг и справка открыты всем, кабинет —
 после входа.
@@ -51,6 +51,7 @@ DOCX/PDF и AI-анализ, гипотезы, решения, B2B, маркет
 администратор (пользователи, AI-провайдеры, Метрика и SMART-цель, интеграции, журнал действий).
 
 - Скачать: [video/ProductCamp_Analytics_live_demo.mp4](https://github.com/Fighter90/ai-product-copilot/raw/main/video/ProductCamp_Analytics_live_demo.mp4)
+- Превью (4,7 мин, лендинг, справка и вход — первая часть демо): [video/ProductCamp_Analytics_preview.mp4](video/ProductCamp_Analytics_preview.mp4)
 
 📄 **[План развития продукта (DOCX)](docs/ProductCamp_Analytics_roadmap.docx)** — дорожная карта v3.5 → v4.0, каталог фич и
 интеграция движка MiroFish для симуляционной проверки гипотез.
