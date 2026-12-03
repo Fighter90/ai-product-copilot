@@ -582,9 +582,14 @@ describe('report routes', () => {
       result: { narrative: 'фолбэк-анализ' },
     });
     // The takeover context told the runner to skip the provider that just hung.
-    expect(insights).toHaveBeenLastCalledWith('ok', undefined, {
-      excludeProvider: 'openrouter',
-    }, 'ru');
+    expect(insights).toHaveBeenLastCalledWith(
+      'ok',
+      undefined,
+      {
+        excludeProvider: 'openrouter',
+      },
+      'ru',
+    );
     release({ ok: true as const, narrative: 'поздно' });
     await app.close();
   });

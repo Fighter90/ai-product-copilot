@@ -5,8 +5,8 @@
 > `code/backend/src/routes/decisions.ts` (API), `code/frontend/src/pages/app/Decisions.tsx`
 > (бейджи + блок «Матрица автономии»). Вечная спека:
 > [`openspec/specs/decision-autonomy/spec.md`](../openspec/specs/decision-autonomy/spec.md).
-> Источник требования: ANA-127 п.7 (flow «гипотезы→решения» после AI-анализа) и
-> [`openspec/changes/archive/decision-autonomy-model/proposal.md`](../openspec/changes/archive/decision-autonomy-model/proposal.md).
+> Источник требования: ANA-127 п.7 (flow «гипотезы→решения» после AI-анализа);
+> openspec-изменение `decision-autonomy-model` заархивировано в спеку выше.
 > Любое изменение матрицы или уровней фиксируется здесь с обоснованием.
 
 ## 1. Зачем нужна модель
