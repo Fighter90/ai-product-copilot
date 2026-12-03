@@ -5,7 +5,7 @@
 > `code/backend/src/db/repositories/decisions-repo.ts`, `code/backend/src/report/ai-autopopulate.ts`,
 > `code/backend/src/db/migrations/020_decision_type.sql`,
 > `code/frontend/src/pages/app/Decisions.tsx`, `code/frontend/src/i18n/dict.ts`.
-> Методология: `docs/methodology-decision-autonomy.md`. Обновлена: 2026-11-12.
+> Методология: `docs/methodology-decision-autonomy.md`. Обновлена: 2026-12-03.
 
 ## Purpose
 
@@ -39,20 +39,22 @@
 ### Requirement: Статическая матрица «тип → макс. автономия»
 
 Матрица SHALL быть статической константой в `@pca/shared` (код, не БД):
-`data-analysis → A2`, `hypothesis-draft → A1`, `experiment-launch/pricing/budget/
-public-comms/strategic/legal → A0`. Уровни автономии: `A0` — ИИ только предлагает,
-решает PM; `A1` — ИИ решает по шаблону, PM ревьюит постфактум; `A2` — автономно в
-лимитах. Миграция `020_decision_type.sql` бэкфилл-ит legacy AI-строки
-(`source = 'ai'`, `decision_type IS NULL`) значением `hypothesis-draft`: на момент
-миграции все они созданы ai-autopopulate (ANA-128) как черновики проверки гипотез,
-поэтому при деплое ни одна legacy-строка не порождает бейдж «требует PM-эскалации».
-`NULL` после миграции допустим только у неклассифицируемых строк и оценивается
-консервативно (трактовка `strategic`, максимум `A0`, `reason = 'unclassified-type'`).
+`data-analysis → A2`, `hypothesis-draft → A1`, остальные шесть типов
+(`experiment-launch`, `pricing`, `budget`, `public-comms`, `strategic`, `legal`) →
+`A0`. Уровни автономии: `A0` — ИИ только предлагает, решает PM; `A1` — ИИ решает по
+шаблону, PM ревьюит постфактум; `A2` — автономно в лимитах.
 
 #### Scenario: Матрица определяет максимум
 
 - **WHEN** оценивается AI-решение типа `hypothesis-draft`
 - **THEN** максимальная допустимая автономия равна `A1`
+
+### Requirement: Бэкфилл legacy AI-строк (миграция 020)
+
+Миграция `020_decision_type.sql` SHALL проставлять всем legacy AI-строкам
+(`source = 'ai'`, `decision_type IS NULL`) значение `hypothesis-draft`: на момент
+миграции все они созданы ai-autopopulate (ANA-128) как черновики проверки гипотез,
+поэтому при деплое ни одна legacy-строка не порождает бейдж «требует PM-эскалации».
 
 #### Scenario: Миграция бэкфилл-ит legacy AI-строки
 
@@ -70,23 +72,12 @@ public-comms/strategic/legal → A0`. Уровни автономии: `A0` — 
 ### Requirement: Правила эскалации к PM
 
 Требуемый уровень автономии AI-решений SHALL быть константой `A1` в MVP: каждое
-AI-решение исполняется ИИ на одном уровне — «черновик + постфактум-ревью» (поведение
-ANA-128), модель не выводит требуемый уровень из содержимого решения. Система SHALL
-помечать `escalation = { required: true, reason }` AI-решение тогда и только тогда,
-когда требуемый уровень выше максимального допустимого для его типа
-(`required = maxAutonomy(тип) < 'A1'`, причина `'autonomy-exceeded'` — достижима только
-для типов с максимумом `A0`; `hypothesis-draft` (`A1`) и `data-analysis` (`A2`) не
-эскалируются), либо тип не определён (`required = true`, причина
-`'unclassified-type'`). `reason` SHALL быть машинно-читаемым кодом из enum'а
-`'autonomy-exceeded' | 'unclassified-type'`; API SHALL возвращать сырой код, а UI SHALL
-маппить код в локализованный текст (строки i18n ru и en). API `GET /api/decisions` SHALL
-возвращать блок `autonomy` (тип, максимум, требуемый уровень, `escalation`) для каждого
-AI-решения и не SHALL возвращать его для `manual`-решений. UI `/app/decisions` SHALL
-показывать бейджи типа и уровня автономии у каждого AI-решения, бейдж «требует
-PM-эскалации» с локализованной причиной (title/tooltip) у escalation-решений и блок
-«Матрица автономии» — таблицу «тип → макс. уровень → правило эскалации» из
-`GET /api/decisions/autonomy-matrix`; таблица SHALL не вызывать горизонтальный скролл
-страницы на мобильном 390px.
+AI-решение исполняется ИИ на уровне «черновик + постфактум-ревью», модель не выводит
+требуемый уровень из содержимого решения. Система SHALL помечать
+`escalation = { required: true, reason }` AI-решение тогда и только тогда, когда
+требуемый уровень выше максимального допустимого для его типа
+(`maxAutonomy(тип) < 'A1'`, причина `'autonomy-exceeded'`), либо тип не определён
+(`reason = 'unclassified-type'`).
 
 #### Scenario: Эскалация при превышении допустимого уровня
 
@@ -108,10 +99,36 @@ PM-эскалации» с локализованной причиной (title/
   `/app/decisions` бейдж эскалации показывает локализованный текст причины
   `'unclassified-type'`
 
+### Requirement: Причины эскалации — машинно-читаемые коды
+
+`reason` эскалации SHALL быть машинно-читаемым кодом из enum'а
+`'autonomy-exceeded' | 'unclassified-type'`: API SHALL возвращать сырой код, а UI
+SHALL маппить код в локализованный текст причины (строки i18n ru и en).
+
+#### Scenario: Причина эскалации локализуется в UI
+
+- **WHEN** `/app/decisions` показывает бейдж «требует PM-эскалации» с
+  `reason = 'unclassified-type'`
+- **THEN** в title/tooltip виден локализованный текст причины (ru и en), а не сырой код
+
+### Requirement: Блок autonomy в API решений
+
+API `GET /api/decisions` SHALL возвращать блок `autonomy` (тип решения, максимальный
+уровень, требуемый уровень, `escalation`) для каждого AI-решения и SHALL NOT
+возвращать его для `manual`-решений.
+
 #### Scenario: Manual-решения без оценки
 
 - **WHEN** запрошен список решений и запись создана человеком (`source = 'manual'`)
 - **THEN** блок `autonomy` у записи отсутствует, бейджи автономии не показываются
+
+### Requirement: Отображение автономии в UI /app/decisions
+
+UI `/app/decisions` SHALL показывать бейджи типа и уровня автономии у каждого
+AI-решения и бейдж «требует PM-эскалации» с локализованной причиной (title/tooltip)
+у escalation-решений, а также блок «Матрица автономии» — таблицу «тип → макс. уровень
+→ правило эскалации» из `GET /api/decisions/autonomy-matrix`; таблица SHALL не
+вызывать горизонтальный скролл страницы на мобильном 390px.
 
 #### Scenario: Матрица автономии отображается из API
 

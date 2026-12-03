@@ -23,8 +23,9 @@ exclude_loopback = true
 exclude_private = true
 
 exclude = [
-  # Кабинет и API стенда — только после входа (401/302 на /login), проверять бессмысленно.
-  '^https?://(www\.)?dashboardcamp\.ru/(app|api|login|docs)',
+  # Стенд dashboardcamp.ru: кабинет/API/login требуют сессии, а голый корень периодически
+  # недоступен из CI (таймауты хостинга) — проверять бессмысленно, ломает weekly-прогон.
+  '^https?://(www\.)?dashboardcamp\.ru',
   # Локальная разработка и плейсхолдеры в инструкциях.
   '^https?://localhost',
   '^https?://127\.0\.0\.1',

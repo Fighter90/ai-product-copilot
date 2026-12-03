@@ -80,8 +80,10 @@ jobs:
 
       # ANA-25: структура openspec-спек и изменений проверяется строго (WHEN/THEN у каждого
       # requirement). Падение — ошибка PR так же, как падение тестов.
+      # Версия запина (2.3.0): unpinned `npx pkg` ломается при выходе новых версий валидатора
+      # (2.3.0 ввёл лимит 500 символов на текст requirement'а) — обновляем осознанно.
       - name: 'Gate: openspec specs (strict)'
-        run: npx @fission-ai/openspec validate --all --strict
+        run: npx -y @fission-ai/openspec@2.3.0 validate --all --strict
 
   # ANA-26: покрытие по порогам 75% (ADR-014, docs/decisions/014-coverage-threshold-75.md).
   # Порог зашит в vitest.config.ts каждого пакета — vitest падает сам, если coverage ниже.
