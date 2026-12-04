@@ -167,18 +167,20 @@ async function clerk(op) {
 
 // Model-side flakes (rate-limit aborts, truncated output) can end an `opencode run` with
 // code 0 and NO CLERK_OK verdict — the worker-level retry keys on exit code and never
-// fires, so healthy runs died on a pure model flake (runs 31/32). One verdict retry
-// before failing covers that; the injected deps keep it unit-testable.
+// fires, so healthy runs died on a pure model flake (runs 31/32). Under API contention
+// (a parallel swarm eating the same GLM rate limit) one retry inside the same rate window
+// still failed (runs 41/42) — hence three attempts with a 60s pause between them; the
+// injected deps keep it unit-testable.
 export async function clerkWithRetry(
   op,
-  { runWorker, pause = () => sh('sleep 25'), attempts = 2 } = {},
+  { runWorker, pause = () => sh('sleep 60'), attempts = 3 } = {},
 ) {
   let r;
   for (let i = 0; i < attempts; i++) {
     r = await runWorker(op);
     if (r.tail.includes('CLERK_OK')) return r.tail;
     if (i < attempts - 1) {
-      log('  [clerk] no CLERK_OK verdict — retry after 25s');
+      log(`  [clerk] no CLERK_OK verdict — retry ${i + 1}/${attempts - 1} after 60s`);
       await pause();
     }
   }

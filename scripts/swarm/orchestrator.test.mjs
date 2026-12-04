@@ -176,9 +176,9 @@ test('clerkWithRetry throws after the final attempt without CLERK_OK', async () 
       },
       pause: async () => {},
     }),
-    /clerk failed: truncated worker trace #2/,
+    /clerk failed: truncated worker trace #3/,
   );
-  assert.equal(calls, 2); // one retry, no third attempt
+  assert.equal(calls, 3); // two retries under API contention, no fourth attempt
 });
 
 test('clerkWithRetry forwards the op to every attempt', async () => {
