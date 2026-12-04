@@ -341,8 +341,11 @@ async function refreshWorktree() {
   // shared path). On a detached root their stray commits become orphans, not main.
   await sh('git checkout -q --detach origin/main');
   await sh(`rm -rf ${JSON.stringify(WT)} && git worktree prune`);
+  // The checkout carries a ~100MB video asset (video/*.mp4) — on a busy disk 120s was
+  // not enough (run 38: killed mid "Updating files: 2%" → null exit → dead run), so the
+  // worktree gets the same generous budget as the fetch.
   const r = await sh(`git worktree add --detach ${JSON.stringify(WT)} origin/main`, {
-    timeoutMs: 120_000,
+    timeoutMs: 300_000,
   });
   if (r.code !== 0) throw new Error(`cannot create swarm worktree: ${short(r.all)}`);
   const g = await sh(`git -C ${JSON.stringify(WT)} status --porcelain`);
