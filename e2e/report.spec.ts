@@ -30,13 +30,21 @@ test.describe('Report — snapshot, on-screen render, export, AI', () => {
 
     // The app downloads via a programmatic <a> to the download endpoint; asserting the response
     // (status + attachment filename) is deterministic, a bare download-event wait is not.
-    const docxResp = page.waitForResponse('**/api/report/download/**');
+    // The app downloads via fetch to /api/report/download/:id/:format?lang=… — match the
+    // FORMAT in the URL, not just the prefix: both exports share the prefix, and a waiter
+    // created while the previous response was still in flight used to capture the DOCX
+    // answer in the PDF step.
+    const docxResp = page.waitForResponse((r) =>
+      /\/api\/report\/download\/[^/]+\/docx/.test(r.url()),
+    );
     await page.getByRole('button', { name: 'Export DOCX' }).click();
     const r1 = await docxResp;
     expect(r1.status()).toBe(200);
     expect(r1.headers()['content-disposition']).toContain('productcamp-report-snap-e2e.docx');
 
-    const pdfResp = page.waitForResponse('**/api/report/download/**');
+    const pdfResp = page.waitForResponse((r) =>
+      /\/api\/report\/download\/[^/]+\/pdf/.test(r.url()),
+    );
     await page.getByRole('button', { name: 'Export PDF' }).click();
     const r2 = await pdfResp;
     expect(r2.status()).toBe(200);

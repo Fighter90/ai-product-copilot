@@ -42,8 +42,12 @@ test.describe('Mobile (iPhone 14) — no horizontal scroll on any page', () => {
     test(`${path} fits the viewport`, async ({ page }) => {
       await installMocks(page, { user: ADMIN });
       await page.goto(path);
-      // Scope to <main> so the marker matches page content, not the (hidden) desktop nav links.
-      await expect(page.locator('main').getByText(marker).first()).toBeVisible();
+      // Scope to <main> so the marker matches page content, not the (hidden) desktop nav links,
+      // and keep only VISIBLE matches — e.g. «Лид» also sits hidden inside <select><option>,
+      // and getByText resolves options in DOM order before any visible text node.
+      await expect(
+        page.locator('main').getByText(marker).filter({ visible: true }).first(),
+      ).toBeVisible();
       await expectNoHorizontalScroll(page);
     });
   }

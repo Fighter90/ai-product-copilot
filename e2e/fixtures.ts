@@ -420,7 +420,10 @@ export async function installMocks(page: Page, opts: MockOptions = {}): Promise<
   });
 
   await page.route('**/api/report/download/**', (r) => {
-    const ext = r.request().url().endsWith('/pdf') ? 'pdf' : 'docx';
+    // The app appends ?lang=… to the download URL (ANA-42), so the format must be read
+    // from the PATHNAME — a raw endsWith('/pdf') always missed and the PDF export
+    // silently came back as a docx filename.
+    const ext = new URL(r.request().url()).pathname.endsWith('/pdf') ? 'pdf' : 'docx';
     return r.fulfill({
       status: 200,
       headers: {

@@ -310,6 +310,9 @@ test.describe('Decision Log (ANA-37)', () => {
     // ANA-169: the formulation «что делаем» is required next to the findings.
     await page.locator('#dec-decision').fill('масштабируем подкаст');
     await page.locator('#dec-scope').fill('канал: подкаст');
+    // Findings start EMPTY (unlike evidence, which ships one row) — add a row, then fill it.
+    // The editor has two «Добавить» buttons in DOM order: findings first, evidence second.
+    await editor.getByRole('button', { name: 'Добавить' }).first().click();
     await editor.getByRole('textbox', { name: 'Вывод' }).fill('CR вырос с 2.9% до 5.4%');
     await editor.getByRole('textbox', { name: 'Цитата / цифра' }).fill('CR 5.4% при 420 визитах');
     await editor.getByRole('textbox', { name: 'Источник' }).fill('Метрика, срез 01–14 января');

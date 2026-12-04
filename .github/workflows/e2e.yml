@@ -7,13 +7,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v3
-        with:
-          version: 9
+      # Версия pnpm берётся из поля "packageManager" корневого package.json (pnpm@9.12.0),
+      # поэтому input "version" не задаём — так действие не спорит с packageManager
+      # (тот же паттерн, что в ci.yml; v3 + ручной version: 9 больше не используем).
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+      - name: Resolve pnpm store path
+        id: pnpm-store
+        run: echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.STORE_PATH }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       # chromium — единственный движок: desktop-проект и mobile-iphone-14 (iPhone 14-профиль на
       # chromium, ANA-146 — webkit больше не используется ни одним проектом).
