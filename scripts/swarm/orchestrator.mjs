@@ -340,7 +340,12 @@ async function refreshWorktree() {
   // and commit would otherwise move local `main` (runs 12-14 committed to it via the
   // shared path). On a detached root their stray commits become orphans, not main.
   await sh('git checkout -q --detach origin/main');
-  await sh(`rm -rf ${JSON.stringify(WT)} && git worktree prune`);
+  // A previous run killed mid-`worktree add` leaves the worktree REGISTERED and LOCKED;
+  // `prune` skips locked worktrees, so every later `worktree add` dies with
+  // "missing but locked" (run 38 → 39). Unlock explicitly, then prune.
+  await sh(
+    `rm -rf ${JSON.stringify(WT)} && git worktree unlock ${JSON.stringify(WT)} 2>/dev/null; git worktree prune`,
+  );
   // The checkout carries a ~100MB video asset (video/*.mp4) — on a busy disk 120s was
   // not enough (run 38: killed mid "Updating files: 2%" → null exit → dead run), so the
   // worktree gets the same generous budget as the fetch.
