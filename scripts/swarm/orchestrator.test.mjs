@@ -6,7 +6,13 @@
 // that is not a real Linear identifier (e.g. ANA-123).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePickOutput, verifyProdHealth, reviewDiffBlock, applyVars } from './orchestrator.mjs';
+import {
+  parsePickOutput,
+  verifyProdHealth,
+  reviewDiffBlock,
+  applyVars,
+  clerkWithRetry,
+} from './orchestrator.mjs';
 
 test('parses a real pick line', () => {
   const issue = parsePickOutput(
@@ -120,4 +126,69 @@ test('applyVars substitutes every placeholder, an undefined value becomes empty'
     applyVars('A={{A}} B={{B}} C={{C}}', { A: 'x', B: undefined, C: 'z' }),
     'A=x B= C=z',
   );
+});
+
+// Runs 31/32: `opencode run` can exit 0 with NO CLERK_OK verdict (model rate-limit abort,
+// truncated output) — the worker-level retry keys on exit code and never fires, so a
+// perfectly healthy run died on a model flake. clerkWithRetry must retry once on a
+// missing verdict and only then fail the run.
+test('clerkWithRetry returns the tail that carries CLERK_OK', async () => {
+  const calls = [];
+  const out = await clerkWithRetry('pick', {
+    runWorker: async (op) => {
+      calls.push(op);
+      return { tail: 'noise\nCLERK_OK SWARM_PICK::NONE' };
+    },
+    pause: async () => {
+      throw new Error('pause must not run on success');
+    },
+  });
+  assert.equal(out, 'noise\nCLERK_OK SWARM_PICK::NONE');
+  assert.deepEqual(calls, ['pick']);
+});
+
+test('clerkWithRetry retries once on a code=0 no-verdict tail, then succeeds', async () => {
+  let calls = 0;
+  let pauses = 0;
+  const out = await clerkWithRetry('pick', {
+    runWorker: async () => {
+      calls += 1;
+      return calls === 1
+        ? { tail: 'retrying: Rate limit reached for requests …' }
+        : { tail: '… CLERK_OK SWARM_CLAIM::ANA-128' };
+    },
+    pause: async () => {
+      pauses += 1;
+    },
+  });
+  assert.equal(out, '… CLERK_OK SWARM_CLAIM::ANA-128');
+  assert.equal(calls, 2);
+  assert.equal(pauses, 1);
+});
+
+test('clerkWithRetry throws after the final attempt without CLERK_OK', async () => {
+  let calls = 0;
+  await assert.rejects(
+    clerkWithRetry('pick', {
+      runWorker: async () => {
+        calls += 1;
+        return { tail: `truncated worker trace #${calls}` };
+      },
+      pause: async () => {},
+    }),
+    /clerk failed: truncated worker trace #2/,
+  );
+  assert.equal(calls, 2); // one retry, no third attempt
+});
+
+test('clerkWithRetry forwards the op to every attempt', async () => {
+  const ops = [];
+  await clerkWithRetry('admin return-issue', {
+    runWorker: async (op) => {
+      ops.push(op);
+      return ops.length === 1 ? { tail: 'no verdict' } : { tail: 'ok CLERK_OK' };
+    },
+    pause: async () => {},
+  });
+  assert.deepEqual(ops, ['admin return-issue', 'admin return-issue']);
 });

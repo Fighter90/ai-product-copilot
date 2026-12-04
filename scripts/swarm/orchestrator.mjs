@@ -160,9 +160,29 @@ const after = (text, marker, until) => {
 };
 
 async function clerk(op) {
-  const r = await worker('clerk', { OP: op }, { timeoutMs: 6 * 60_000 });
-  if (!r.tail.includes('CLERK_OK')) throw new Error(`clerk failed: ${short(r.tail)}`);
-  return r.tail;
+  return clerkWithRetry(op, {
+    runWorker: (op) => worker('clerk', { OP: op }, { timeoutMs: 6 * 60_000 }),
+  });
+}
+
+// Model-side flakes (rate-limit aborts, truncated output) can end an `opencode run` with
+// code 0 and NO CLERK_OK verdict — the worker-level retry keys on exit code and never
+// fires, so healthy runs died on a pure model flake (runs 31/32). One verdict retry
+// before failing covers that; the injected deps keep it unit-testable.
+export async function clerkWithRetry(
+  op,
+  { runWorker, pause = () => sh('sleep 25'), attempts = 2 } = {},
+) {
+  let r;
+  for (let i = 0; i < attempts; i++) {
+    r = await runWorker(op);
+    if (r.tail.includes('CLERK_OK')) return r.tail;
+    if (i < attempts - 1) {
+      log('  [clerk] no CLERK_OK verdict — retry after 25s');
+      await pause();
+    }
+  }
+  throw new Error(`clerk failed: ${short(r.tail)}`);
 }
 
 // ---------- pipeline steps ----------
