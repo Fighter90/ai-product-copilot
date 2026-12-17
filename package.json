@@ -29,14 +29,14 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.0",
     "concurrently": "^9.2.5",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^9.1.2",
     "globals": "^15.15.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.76.0"
   },
   "pnpm": {
     "overrides": {
